@@ -142,6 +142,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .rings small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
 .rings em{font-style:normal;font-size:11px;font-weight:700}
 #chart{width:100%;display:block}
+.sports{display:flex;flex-wrap:wrap;gap:7px}
+.sports .chip{padding:8px 11px;font-size:12px}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:7px}
+.bar span{width:82px;color:var(--dim)}
+.bar i{flex:1;height:7px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i b{display:block;height:100%;border-radius:7px;transition:width .3s}
+.bar em{width:34px;text-align:right;font-style:normal;font-weight:700}
+.tip{margin-top:12px;font-size:13.5px;line-height:1.45;padding:10px 12px;border-radius:12px;background:rgba(34,227,255,.08);border:1px solid rgba(34,227,255,.25)}
 .key{display:flex;gap:14px;font-size:11.5px;color:var(--dim);margin-top:6px;flex-wrap:wrap}
 .key i{display:inline-block;width:14px;height:3px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .note{font-size:11.5px;color:var(--dim);line-height:1.45;margin-top:14px;text-align:center}
@@ -241,9 +249,16 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <div class="card">
         <h3 id="habT"></h3>
         <div class="sl"><label>😴 Sleep each night <b id="vSl"></b></label><input type="range" id="rSl" min="6" max="11" step="0.5"></div>
-        <div class="sl"><label>🏃 Walk or play each day <b id="vAc"></b></label><input type="range" id="rAc" min="0" max="90" step="5"></div>
+        <div class="sl"><label>🏃 Active play each day <b id="vAc"></b></label><input type="range" id="rAc" min="0" max="90" step="5"></div>
         <div class="sl"><label>📱 Screen time each day <b id="vSc"></b></label><input type="range" id="rSc" min="0" max="6" step="0.5"></div>
         <div class="sl"><label>🍟 Junk food each week <b id="vJ"></b></label><input type="range" id="rJ" min="0" max="10" step="1"></div>
+      </div>
+      <div class="card">
+        <h3>Which sport?</h3>
+        <div class="sports" id="sports"></div>
+        <p class="sub" id="smax" style="font-size:12px;margin:8px 0 10px">Pick up to 3. The play time is shared equally between them.</p>
+        <div id="sbars"></div>
+        <p class="tip" id="stip"></p>
       </div>
       <div class="card"><h3 id="feelT"></h3><div class="rings" id="rings"></div></div>
       <div class="card">
@@ -252,7 +267,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <div class="key"><span><i style="background:#ff8a4c"></i>If nothing changes</span><span><i style="background:var(--cyan)"></i>New habits</span><span><i style="background:var(--green)"></i>Top of healthy range</span></div>
       </div>
       <div class="card"><h3>TwinVerse says</h3><ul class="ins" id="hins"></ul></div>
-      <p class="note">This is a made-up student. This is a simple model that shows likely trends. It is not medical advice. Healthy ranges are approximate WHO values for boys. Children should grow into a healthy weight, not diet.</p>
+      <p class="note">This is a made-up student. This is a simple model that shows likely trends. It is not medical advice. Healthy ranges are approximate WHO values for boys. Sport energy values are approximate and skill scores are our own estimates. Children should grow into a healthy weight, not diet.</p>
     </section>
   </main>
 
@@ -478,13 +493,21 @@ requestAnimationFrame(loop);
 /* ---------- PEOPLE TWIN ---------- */
 const KID={age:8,name:'Rishabh',h:128,w:34};
 try{Object.assign(KID,JSON.parse(localStorage.getItem('tv_person'))||{})}catch(e){}
-const TODAY={sl:7,ac:10,sc:4,j:6}, PLAN={sl:9.5,ac:60,sc:1.5,j:2};
+const TODAY={sl:7,ac:10,sc:4,j:6,sp:['walk']}, PLAN={sl:9.5,ac:60,sc:1.5,j:2,sp:['walk']};
+// Sports: [icon, name, energy use (approximate MET value, walking = 3.5), scores out of 5 for the five skills below]
+// The energy values are approximate adult figures. The skill scores are our own judgement for the demo.
+const SP={walk:['🚶','Walk',3.5,[2,1,1,1,0]],run:['🏃','Running',8,[5,2,1,1,0]],basket:['🏀','Basketball',7,[4,3,2,3,5]],
+  cricket:['🏏','Cricket',5,[2,2,2,2,5]],volley:['🏐','Volleyball',4,[2,3,2,3,5]],skate:['⛸️','Skating',6,[3,2,2,5,0]],
+  swim:['🏊','Swimming',6,[5,4,3,1,0]],yoga:['🧘','Yoga',2.5,[1,2,5,4,0]]};
+const AT=['Stamina','Strength','Flexibility','Balance','Teamwork'];
+const burn=h=>h.sp.reduce((a,k)=>a+SP[k][2],0)/h.sp.length/3.5;   // 1 = same as walking
 const hab={...TODAY};
 // Approximate WHO BMI-for-age values for boys: [median, top of healthy range, top of overweight range]
 const REF={8:[15.7,17.4,19.7],9:[16.0,17.9,20.5],10:[16.4,18.5,21.4],11:[16.9,19.2,22.5]};
 function ref(age){const a=clamp(Math.floor(age),8,10),f=clamp(age-a,0,1);return REF[a].map((v,i)=>v+(REF[a+1][i]-v)*f)}
 // Assumption: weight gained per year depends on habits. A typical healthy gain at this age is about 3 kg a year.
-const gain=h=>Math.max(.5,2.8+.5*Math.max(0,9-h.sl)+.35*Math.max(0,h.sc-1)+.15*h.j-.03*h.ac);
+// Assumption: only half of a sport's extra energy burn counts, because active children also eat more.
+const gain=h=>Math.max(0,2.8+.5*Math.max(0,9-h.sl)+.35*Math.max(0,h.sc-1)+.15*h.j-.03*h.ac*(1+(burn(h)-1)*.5));
 function body(h,months){
   // A child already in the healthy range keeps a normal gain of about 3 kg a year.
   const g0=KID.w/(KID.h/100)**2<ref(KID.age)[1]?Math.max(gain(h),2.8):gain(h);
@@ -494,7 +517,7 @@ function body(h,months){
 const feel=h=>({
   Energy:clamp(Math.round(30+(h.sl-6)*9+h.ac*.35-h.sc*3-h.j),5,98),
   Focus:clamp(Math.round(35+(h.sl-6)*10+h.ac*.15-h.sc*5),5,98),
-  Fitness:clamp(Math.round(22+h.ac*.8-h.j*1.5+(h.sl-6)*2),5,98)});
+  Fitness:clamp(Math.round(22+Math.min(110,h.ac*burn(h))*.8-h.j*1.5+(h.sl-6)*2),5,98)});
 const TAG=['Healthy range','Above healthy range','Well above healthy range'];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -545,7 +568,29 @@ function drawChart(months,same){
   if(!same)line(m=>body(hab,m).bmi,'#22e3ff');
   (same?[[TODAY,'#ff8a4c']]:[[TODAY,'#ff8a4c'],[hab,'#22e3ff']]).forEach(([hh,col])=>{g.beginPath();g.arc(X(months),Y(body(hh,months).bmi),5,0,6.28);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle=col;g.stroke()});
 }
+function drawSports(){
+  const f=burn(hab),mix=AT.map((_,i)=>Math.max(...hab.sp.map(k=>SP[k][3][i])));
+  $('sports').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',hab.sp.includes(c.dataset.s)));
+  const bar=(l,v,max,txt,col)=>`<div class="bar"><span>${l}</span><i><b style="width:${clamp(v/max*100,3,100)}%;background:${col}"></b></i><em>${txt}</em></div>`;
+  $('sbars').innerHTML=bar('Energy burn',f,8/3.5,f.toFixed(1)+'x','linear-gradient(90deg,#ffc93c,#ff5468)')+
+    AT.map((a,i)=>bar(a,mix[i],5,mix[i]+'/5','linear-gradient(90deg,var(--cyan),var(--vio))')).join('');
+  const names=hab.sp.map(k=>SP[k][1]),list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];
+  const strong=AT.filter((_,i)=>mix[i]>=4).map(a=>a.toLowerCase()),weakI=AT.map((_,i)=>i).filter(i=>mix[i]<=2);
+  let t=`<b>${list(names)}</b> ${hab.sp.length>1?'together burn':'burns'} about <b>${f.toFixed(1)} times</b> the energy of walking.`;
+  if(hab.sp.length===1&&hab.sp[0]==='walk')t='<b>Walking</b> is a good start, but it burns the least and trains few skills. Pick a sport to see the difference.';
+  else if(strong.length)t+=` Strong for ${list(strong)}.`;
+  const walkOnly=hab.sp.length===1&&hab.sp[0]==='walk';
+  if(walkOnly){}
+  else if(weakI.length){
+    const adds=[];weakI.forEach(i=>{const k=Object.keys(SP).filter(k=>!hab.sp.includes(k)).sort((a,b)=>SP[b][3][i]-SP[a][3][i]||SP[b][2]-SP[a][2])[0];
+      if(adds.length<2&&!adds.some(a=>a[0]===k))adds.push([k,AT[i].toLowerCase()])});
+    t+=` Weak for ${list(weakI.map(i=>AT[i].toLowerCase()))}. <b>Mix in ${adds.map(a=>SP[a[0]][1].toLowerCase()+' for '+a[1]).join(' and ')}</b>.`;
+  }else t+=' This is a well-rounded mix.';
+  if(hab.ac===0)t='Set active play above 0 minutes to see what a sport changes.';
+  $('stip').innerHTML=t;
+}
 function drawPeople(){
+  drawSports();
   const m=+$('rT').value,A=body(TODAY,m),Bn=body(hab,m),fa=feel(TODAY),fb=feel(hab),nm=esc(KID.name),now=body(TODAY,0);
   const same=JSON.stringify(hab)===JSON.stringify(TODAY),isPlan=JSON.stringify(hab)===JSON.stringify(PLAN);
   const tl=m===0?'Today':m<12?m+' months':m%12?Math.floor(m/12)+' yr '+m%12+' mo':m/12+(m===12?' year':' years');
@@ -590,6 +635,12 @@ function drawPeople(){
 }
 [['rSl','sl'],['rAc','ac'],['rSc','sc'],['rJ','j']].forEach(([id,k])=>$(id).oninput=e=>{hab[k]=+e.target.value;drawPeople()});
 $('rT').oninput=drawPeople;
+$('sports').innerHTML=Object.keys(SP).map(k=>`<button class="chip" data-s="${k}">${SP[k][0]} ${SP[k][1]}</button>`).join('');
+$('sports').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  const k=c.dataset.s,on=hab.sp.includes(k);
+  if(on&&hab.sp.length===1)return;
+  if(!on&&hab.sp.length===3){$('smax').style.color='var(--yellow)';return}
+  $('smax').style.color='';hab.sp=on?hab.sp.filter(x=>x!==k):[...hab.sp,k];drawPeople()});
 document.querySelectorAll('#hchips .chip').forEach(c=>c.onclick=()=>{Object.assign(hab,c.dataset.h==='plan'?PLAN:TODAY);drawPeople()});
 $('cB').onclick=()=>{if(JSON.stringify(hab)===JSON.stringify(TODAY)){Object.assign(hab,PLAN);drawPeople()}};
 /* edit the person */
