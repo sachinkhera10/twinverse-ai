@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b1f">
+<title>TwinVerse AI</title>
+<style>
+:root{
+  --bg:#070b1f; --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.12);
+  --txt:#eaf0ff; --dim:#93a0c8; --cyan:#22e3ff; --vio:#8b5cff; --pink:#ff5ca8;
+  --green:#2fe38a; --yellow:#ffc93c; --red:#ff5468;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--txt); background:#03050f; overflow:hidden;
+  display:flex; align-items:center; justify-content:center; gap:56px;
+}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;z-index:0;animation:float 14s ease-in-out infinite}
+body::before{width:520px;height:520px;background:var(--vio);top:-160px;left:-120px}
+body::after{width:480px;height:480px;background:#0aa6d6;bottom:-180px;right:-120px;animation-delay:-7s}
+@keyframes float{50%{transform:translate(40px,30px) scale(1.1)}}
+
+.side{position:relative;z-index:1;max-width:400px;display:none}
+.side h1{font-size:54px;line-height:1.05;letter-spacing:-1.5px}
+.side p{color:var(--dim);font-size:19px;line-height:1.5;margin-top:18px}
+.side .eq{margin-top:28px;display:flex;flex-direction:column;gap:10px;font-weight:600}
+.side .eq span{padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);backdrop-filter:blur(10px)}
+.grad{background:linear-gradient(90deg,var(--cyan),var(--vio) 60%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.phone{
+  position:relative;z-index:1;width:100%;height:100%;background:var(--bg);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+@media(min-width:620px){
+  .phone{width:400px;height:min(840px,94vh);border-radius:46px;border:9px solid #1b2040;
+    box-shadow:0 0 0 2px #2c3364,0 30px 90px rgba(0,0,0,.7),0 0 80px rgba(139,92,255,.25)}
+}
+@media(min-width:1000px){.side{display:block}}
+
+header{padding:16px 20px 10px;display:flex;align-items:center;gap:10px;flex:none}
+.logo{width:34px;height:34px;border-radius:11px;background:conic-gradient(from 200deg,var(--cyan),var(--vio),var(--pink),var(--cyan));
+  display:grid;place-items:center;box-shadow:0 0 18px rgba(34,227,255,.5)}
+.logo i{width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:8px 0 0 -3px var(--bg)}
+header b{font-size:18px;letter-spacing:-.3px}
+header small{margin-left:auto;font-size:11px;color:var(--dim);border:1px solid var(--line);padding:4px 9px;border-radius:20px}
+
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 20px;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.screen{display:none;animation:in .35s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+
+nav{flex:none;display:flex;gap:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(7,11,31,.9)}
+nav button{flex:1;background:none;border:0;color:var(--dim);font:inherit;font-size:11px;font-weight:600;padding:8px 0;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button span{font-size:19px}
+nav button.on{color:var(--txt);background:linear-gradient(135deg,rgba(34,227,255,.18),rgba(139,92,255,.22))}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:12px;backdrop-filter:blur(8px)}
+h2{font-size:22px;letter-spacing:-.4px;margin-top:6px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);font-weight:700;margin-bottom:10px}
+.sub{color:var(--dim);font-size:13.5px;line-height:1.45;margin-top:4px}
+
+/* home */
+.hero{text-align:center;padding:10px 0 4px}
+.orbs{height:170px;position:relative;margin:0 auto;width:260px}
+.orb{position:absolute;width:120px;height:120px;border-radius:50%;top:25px;display:grid;place-items:center;font-size:46px;border:1px solid rgba(255,255,255,.25)}
+.orb.a{left:22px;background:radial-gradient(circle at 30% 30%,rgba(34,227,255,.75),rgba(34,227,255,.08) 70%);box-shadow:0 0 50px rgba(34,227,255,.45);animation:pa 4s ease-in-out infinite}
+.orb.b{right:22px;background:radial-gradient(circle at 70% 30%,rgba(139,92,255,.8),rgba(139,92,255,.08) 70%);box-shadow:0 0 50px rgba(139,92,255,.5);animation:pb 4s ease-in-out infinite}
+@keyframes pa{50%{transform:translateX(14px)}} @keyframes pb{50%{transform:translateX(-14px)}}
+.hero h1{font-size:34px;letter-spacing:-1px;line-height:1.1}
+.hero p{color:var(--dim);margin-top:8px;font-size:15px;line-height:1.45}
+.go{display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .15s}
+.go:active{transform:scale(.98)}
+.go .ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px;flex:none}
+.go .ic.c{background:rgba(34,227,255,.16)} .go .ic.v{background:rgba(139,92,255,.2)}
+.go b{font-size:16px} .go em{margin-left:auto;font-style:normal;color:var(--dim);font-size:20px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.steps div{background:rgba(255,255,255,.04);border-radius:14px;padding:10px 4px;font-size:12px;color:var(--dim)}
+.steps span{display:block;font-size:22px;margin-bottom:4px}
+
+/* shared controls */
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:12.5px;font-weight:600;padding:9px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.chip.on{background:linear-gradient(135deg,var(--cyan),var(--vio));border-color:transparent;color:#04101f}
+.chip.glow{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 5px rgba(34,227,255,.18)}}
+.sl{margin-top:12px}
+.sl:first-of-type{margin-top:0}
+.sl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600}
+.sl label b{color:var(--cyan)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;margin:12px 0 4px;outline:0;
+  background:linear-gradient(90deg,var(--cyan),var(--vio))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--vio);box-shadow:0 0 14px rgba(139,92,255,.8);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--vio);cursor:pointer}
+
+/* place */
+.school{display:flex;gap:12px;align-items:center}
+.school .ic{width:46px;height:46px;border-radius:14px;background:rgba(34,227,255,.16);display:grid;place-items:center;font-size:24px}
+.school b{font-size:16px} .school p{font-size:12px;color:var(--dim);margin-top:2px}
+#map{width:100%;display:block;border-radius:14px;background:#0a1030}
+.legend{display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;font-weight:600}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m{background:rgba(255,255,255,.04);border-radius:14px;padding:10px 12px}
+.m small{color:var(--dim);font-size:11.5px;display:block}
+.m b{font-size:21px;letter-spacing:-.4px}
+.m span{font-size:11.5px;font-weight:700;margin-left:6px;padding:2px 7px;border-radius:20px}
+.bad{color:var(--red);background:rgba(255,84,104,.14)} .good{color:var(--green);background:rgba(47,227,138,.14)}
+.ins li{list-style:none;font-size:13.5px;line-height:1.4;padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.ins li:last-child{border:0}
+
+/* people */
+.who{display:flex;gap:12px;align-items:center}
+.who .ic{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--vio),var(--pink));display:grid;place-items:center;font-size:24px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.twin{border-radius:20px;border:1px solid var(--line);padding:12px 8px;text-align:center;background:linear-gradient(180deg,rgba(255,138,76,.12),transparent)}
+.twin.new{background:linear-gradient(180deg,rgba(34,227,255,.14),transparent);border-color:rgba(34,227,255,.35)}
+.twin h4{font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+.twin svg{height:150px;margin:6px 0 2px}
+.twin .w{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.twin .x{font-size:12px;color:var(--dim)}
+.tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px}
+.t0{color:var(--green);background:rgba(47,227,138,.14)} .t1{color:var(--yellow);background:rgba(255,201,60,.14)} .t2{color:var(--red);background:rgba(255,84,104,.14)}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.rings svg{width:74px;height:74px}
+.rings small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.rings em{font-style:normal;font-size:11px;font-weight:700}
+#chart{width:100%;display:block}
+.key{display:flex;gap:14px;font-size:11.5px;color:var(--dim);margin-top:6px;flex-wrap:wrap}
+.key i{display:inline-block;width:14px;height:3px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.note{font-size:11.5px;color:var(--dim);line-height:1.45;margin-top:14px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="side">
+  <h1><span class="grad">TwinVerse AI</span></h1>
+  <p>Change the place. See what happens to the people. Before you decide.</p>
+  <div class="eq">
+    <span>🏫 Place Twin: a virtual copy of a school</span>
+    <span>🧒 People Twin: a virtual copy of each student</span>
+    <span>✨ Together: test any decision before it is real</span>
+  </div>
+</div>
+
+<div class="phone">
+  <header>
+    <div class="logo"><i></i></div><b>TwinVerse <span class="grad">AI</span></b><small>Demo</small>
+  </header>
+
+  <main id="main">
+    <!-- HOME -->
+    <section class="screen on" id="s-home">
+      <div class="hero">
+        <div class="orbs"><div class="orb a">🏫</div><div class="orb b">🧒</div></div>
+        <h1>See the future<br><span class="grad">before you decide</span></h1>
+        <p>A digital twin is a virtual copy of something real. Change the copy first, and see what would happen.</p>
+      </div>
+      <div class="card go" data-go="place">
+        <div class="ic c">🏫</div>
+        <div><b>Place Twin</b><div class="sub">A virtual school. What if 200 more students join?</div></div><em>›</em>
+      </div>
+      <div class="card go" data-go="people">
+        <div class="ic v">🧒</div>
+        <div><b>People Twin</b><div class="sub">A virtual student. What if Rishabh sleeps and plays more?</div></div><em>›</em>
+      </div>
+      <div class="card">
+        <h3>How it works</h3>
+        <div class="steps">
+          <div><span>🪞</span>Build the twin</div>
+          <div><span>🎚️</span>Change one thing</div>
+          <div><span>🔮</span>See the result</div>
+        </div>
+      </div>
+      <p class="note">Demo with made-up data. No real student is shown.</p>
+    </section>
+
+    <!-- PLACE -->
+    <section class="screen" id="s-place">
+      <h2>Place Twin</h2>
+      <div class="card school">
+        <div class="ic">🏫</div>
+        <div><b>Udaan Public School, Jaipur</b><p>Example school · 600 students · 20 classrooms · 24 teachers · 8 buses</p></div>
+      </div>
+      <div class="chips" id="pchips">
+        <button class="chip on" data-p="base">Today</button>
+        <button class="chip" data-p="more">+200 students</button>
+        <button class="chip" data-p="early">Start 1 hour earlier</button>
+        <button class="chip" data-p="sport">40 min sports daily</button>
+      </div>
+      <div class="card">
+        <canvas id="map"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--green)"></i>Doing well <b id="cg"></b></span>
+          <span><i style="background:var(--yellow)"></i>Tired <b id="cy"></b></span>
+          <span><i style="background:var(--red)"></i>At risk <b id="cr"></b></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Change the school</h3>
+        <div class="sl"><label>Students <b id="vN"></b></label><input type="range" id="rN" min="400" max="1000" step="20"></div>
+        <div class="sl"><label>School start time <b id="vS"></b></label><input type="range" id="rS" min="420" max="570" step="15"></div>
+        <div class="sl"><label>Sports every day <b id="vP"></b></label><input type="range" id="rP" min="0" max="60" step="5"></div>
+      </div>
+      <div class="card"><h3>What happens</h3><div class="grid" id="metrics"></div></div>
+      <div class="card"><h3>TwinVerse says</h3><ul class="ins" id="pins"></ul></div>
+      <p class="note">Each dot is one made-up student. Numbers come from simple planning rules (30 students per class, 40 seats per bus) and assumptions. They show likely trends, not exact forecasts.</p>
+    </section>
+
+    <!-- PEOPLE -->
+    <section class="screen" id="s-people">
+      <h2>People Twin</h2>
+      <div class="card who">
+        <div class="ic">🧒</div>
+        <div><b>Rishabh, 8 years</b><p class="sub" style="margin:2px 0 0;font-size:12px">Class 3, Udaan Public School · 128 cm · 34 kg · above healthy weight for his age</p></div>
+      </div>
+      <div class="chips" id="hchips">
+        <button class="chip on" data-h="today">Today's habits</button>
+        <button class="chip glow" data-h="plan">✨ Healthy plan</button>
+      </div>
+      <div class="duo">
+        <div class="twin"><h4>If nothing changes</h4><div id="avA"></div><div class="w" id="wA"></div><div class="x" id="xA"></div><span class="tag" id="tA"></span></div>
+        <div class="twin new"><h4>With new habits</h4><div id="avB"></div><div class="w" id="wB"></div><div class="x" id="xB"></div><span class="tag" id="tB"></span></div>
+      </div>
+      <div class="card">
+        <div class="sl"><label>Look ahead <b id="vT"></b></label><input type="range" id="rT" min="0" max="36" step="3" value="12"></div>
+      </div>
+      <div class="card">
+        <h3>Change his habits</h3>
+        <div class="sl"><label>😴 Sleep each night <b id="vSl"></b></label><input type="range" id="rSl" min="6" max="11" step="0.5"></div>
+        <div class="sl"><label>🏃 Walk or play each day <b id="vAc"></b></label><input type="range" id="rAc" min="0" max="90" step="5"></div>
+        <div class="sl"><label>📱 Screen time each day <b id="vSc"></b></label><input type="range" id="rSc" min="0" max="6" step="0.5"></div>
+        <div class="sl"><label>🍟 Junk food each week <b id="vJ"></b></label><input type="range" id="rJ" min="0" max="10" step="1"></div>
+      </div>
+      <div class="card"><h3>How he feels with new habits</h3><div class="rings" id="rings"></div></div>
+      <div class="card">
+        <h3>Body mass index over 3 years</h3>
+        <canvas id="chart"></canvas>
+        <div class="key"><span><i style="background:#ff8a4c"></i>If nothing changes</span><span><i style="background:var(--cyan)"></i>New habits</span><span><i style="background:var(--green)"></i>Top of healthy range</span></div>
+      </div>
+      <div class="card"><h3>TwinVerse says</h3><ul class="ins" id="hins"></ul></div>
+      <p class="note">Rishabh is a made-up student. This is a simple model that shows likely trends. It is not medical advice. Healthy ranges are approximate WHO values for boys. Children should grow into a healthy weight, not diet.</p>
+    </section>
+  </main>
+
+  <nav>
+    <button class="on" data-go="home"><span>✨</span>Home</button>
+    <button data-go="place"><span>🏫</span>Place Twin</button>
+    <button data-go="people"><span>🧒</span>People Twin</button>
+  </nav>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- navigation ---------- */
+let tab='home';
+function go(t){
+  tab=t;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));
+  $('main').scrollTop=0;
+  if(t==='place'){sizeMap();drawPlace()}
+  if(t==='people')drawPeople();
+}
+document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));
+
+/* ---------- PLACE TWIN ---------- */
+const BASE={N:600,S:480,P:20};           // students, start time (minutes), sports minutes
+const ROOMS=20, PER_ROOM=30, TEACHERS=24, BUSES=8, SEATS=40;
+const R=rng(7), kids=[];
+for(let i=0;i<1000;i++){
+  const p=R();
+  kids.push({r:R(),u:R(),v:R(),ph:R()*6.28,
+    where:p<.78?'class':p<.9?'ground':p<.96?'canteen':'bus',room:i%ROOMS});
+}
+const W=360,H=300;
+const zones={ground:[118,182,150,108,'Sports ground'],canteen:[10,182,100,108,'Canteen'],bus:[276,182,74,108,'Buses']};
+function roomRect(k){const c=k%5,r=Math.floor(k/5);return[10+c*68.5,10+r*41.5,64,37]}
+
+function place(s){
+  const perClass=s.N/ROOMS;
+  const sleep=8.4+0.6*(s.S-480)/60;                      // assumption: later start, more sleep
+  const pen=Math.max(0,perClass-PER_ROOM)*1.2+(s.S<480?(480-s.S)/60*14:-Math.min(6,(s.S-480)/60*5));
+  const bonus=(s.P-20)*0.25;
+  let g=0,y=0,r=0;const st=[];
+  for(let i=0;i<s.N;i++){
+    const w=78+(kids[i].r-.5)*40-pen+bonus;
+    const c=w>=65?0:w>=45?1:2; st.push(c); c===0?g++:c===1?y++:r++;
+  }
+  return{perClass,sleep,st,g,y,r,
+    rooms:Math.ceil(s.N/PER_ROOM),
+    teachers:Math.ceil(s.N/PER_ROOM*1.2),
+    buses:Math.ceil(s.N*.5/SEATS),
+    queue:Math.round(s.N*.4/24),
+    risk:Math.round((y+r)/s.N*100)};
+}
+const pState={...BASE}; const pBase=place(BASE);
+let pNow=pBase;
+const fmtTime=m=>{const h=Math.floor(m/60),mm=m%60;return h+':'+String(mm).padStart(2,'0')+' am'};
+const fmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+
+const cv=$('map'),cx=cv.getContext('2d');
+function sizeMap(){
+  const w=cv.clientWidth||320,d=window.devicePixelRatio||1;
+  cv.style.height=w*H/W+'px'; cv.width=w*d; cv.height=w*H/W*d;
+  cx.setTransform(w*d/W,0,0,w*d/W,0,0);
+}
+const COL=['#2fe38a','#ffc93c','#ff5468'];
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function drawMap(t){
+  cx.clearRect(0,0,W,H);
+  const over=pNow.perClass>PER_ROOM;
+  for(let k=0;k<ROOMS;k++){
+    const[x,y,w,h]=roomRect(k);rr(x,y,w,h,6);
+    cx.fillStyle=over?'rgba(255,84,104,.10)':'rgba(34,227,255,.07)';cx.fill();
+    cx.strokeStyle=over?'rgba(255,84,104,.7)':'rgba(34,227,255,.35)';cx.lineWidth=1;cx.stroke();
+  }
+  for(const z in zones){
+    const[x,y,w,h,name]=zones[z];rr(x,y,w,h,8);
+    cx.fillStyle=z==='ground'?'rgba(47,227,138,.08)':'rgba(139,92,255,.10)';cx.fill();
+    cx.strokeStyle=z==='ground'?'rgba(47,227,138,.4)':'rgba(139,92,255,.45)';cx.stroke();
+    cx.fillStyle='rgba(234,240,255,.55)';cx.font='600 9px sans-serif';cx.fillText(name,x+7,y+14);
+  }
+  for(let i=0;i<pState.N;i++){
+    const k=kids[i];let x,y,w,h;
+    if(k.where==='class')[x,y,w,h]=roomRect(k.room);
+    else{[x,y,w,h]=zones[k.where];y+=16;h-=16}
+    const px=x+4+k.u*(w-8)+Math.sin(t/900+k.ph)*1.3, py=y+4+k.v*(h-8)+Math.cos(t/1100+k.ph)*1.3;
+    cx.beginPath();cx.arc(px,py,1.9,0,6.28);cx.fillStyle=COL[pNow.st[i]];cx.fill();
+  }
+}
+function loop(t){if(tab==='place')drawMap(t);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+function metric(label,val,base,unit,lowerIsBetter,have){
+  let d='';
+  if(val!==base){const up=val>base,good=up!==lowerIsBetter;
+    d=`<span class="${good?'good':'bad'}">${up?'▲':'▼'} ${Math.abs(Math.round((val-base)*10)/10)}</span>`}
+  return`<div class="m"><small>${label}</small><b>${val}${unit||''}</b>${d}${have?`<small>${have}</small>`:''}</div>`;
+}
+function drawPlace(){
+  pNow=place(pState);const n=pNow;
+  $('rN').value=pState.N;$('rS').value=pState.S;$('rP').value=pState.P;
+  $('vN').textContent=pState.N;$('vS').textContent=fmtTime(pState.S);$('vP').textContent=pState.P+' min';
+  $('cg').textContent=n.g;$('cy').textContent=n.y;$('cr').textContent=n.r;
+  $('metrics').innerHTML=
+    metric('Students per class',Math.round(n.perClass),30,'',true,'ideal is 30')+
+    metric('Classrooms needed',n.rooms,pBase.rooms,'',true,'school has '+ROOMS)+
+    metric('Teachers needed',n.teachers,pBase.teachers,'',true,'school has '+TEACHERS)+
+    metric('Buses needed',n.buses,pBase.buses,'',true,'school has '+BUSES)+
+    metric('Canteen queue',n.queue,pBase.queue,' min',true)+
+    metric('Tired or at risk',n.risk,pBase.risk,'%',true)+
+    `<div class="m" style="grid-column:1/3"><small>Average sleep per student</small><b>${fmtH(n.sleep)}</b>${
+      n.sleep!==pBase.sleep?`<span class="${n.sleep>pBase.sleep?'good':'bad'}">${n.sleep>pBase.sleep?'▲':'▼'} ${Math.abs(Math.round((n.sleep-pBase.sleep)*60))} min</span>`:''}</div>`;
+  const L=[];
+  if(n.rooms>ROOMS)L.push(['🚪',`Classes are too full. The school needs <b>${n.rooms-ROOMS} more classrooms</b> to keep 30 students per class.`]);
+  if(n.teachers>TEACHERS)L.push(['👩‍🏫',`Hire <b>${n.teachers-TEACHERS} more teachers</b> before the new session.`]);
+  if(n.buses>BUSES)L.push(['🚌',`<b>${n.buses-BUSES} more buses</b> are needed, or some students will not get a seat.`]);
+  if(n.queue>pBase.queue)L.push(['🍱',`The canteen queue grows to <b>${n.queue} minutes</b>. Add a counter or split the lunch break.`]);
+  if(pState.S<BASE.S)L.push(['😴',`Students lose about <b>${Math.round((pBase.sleep-n.sleep)*60)} minutes of sleep</b> each night. More of them will be tired in class.`]);
+  if(pState.S>BASE.S)L.push(['🌞',`Students gain about <b>${Math.round((n.sleep-pBase.sleep)*60)} minutes of sleep</b>. Fewer are tired in class.`]);
+  if(pState.P>BASE.P)L.push(['⚽',`More sports time lifts energy. Students doing well: <b>${n.g}</b> of ${pState.N}.`]);
+  if(pState.P<BASE.P)L.push(['🪑',`Less sports time means lower energy and fitness across the school.`]);
+  if(!L.length)L.push(['✅','The school is running smoothly today. Move a slider or tap a button above to test a change.']);
+  $('pins').innerHTML=L.map(l=>`<li><span>${l[0]}</span><div>${l[1]}</div></li>`).join('');
+  const key=pState.N+'|'+pState.S+'|'+pState.P;
+  const map={'600|480|20':'base','800|480|20':'more','600|420|20':'early','600|480|40':'sport'};
+  document.querySelectorAll('#pchips .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===map[key]));
+}
+$('rN').oninput=e=>{pState.N=+e.target.value;drawPlace()};
+$('rS').oninput=e=>{pState.S=+e.target.value;drawPlace()};
+$('rP').oninput=e=>{pState.P=+e.target.value;drawPlace()};
+const PRE={base:BASE,more:{N:800,S:480,P:20},early:{N:600,S:420,P:20},sport:{N:600,S:480,P:40}};
+document.querySelectorAll('#pchips .chip').forEach(c=>c.onclick=()=>{Object.assign(pState,PRE[c.dataset.p]);drawPlace()});
+
+/* ---------- PEOPLE TWIN ---------- */
+const KID={age:8,h:128,w:34};
+const TODAY={sl:7,ac:10,sc:4,j:6}, PLAN={sl:9.5,ac:60,sc:1.5,j:2};
+const hab={...TODAY};
+// Approximate WHO BMI-for-age values for boys: [median, top of healthy range, top of overweight range]
+const REF={8:[15.7,17.4,19.7],9:[16.0,17.9,20.5],10:[16.4,18.5,21.4],11:[16.9,19.2,22.5]};
+function ref(age){const a=clamp(Math.floor(age),8,10),f=clamp(age-a,0,1);return REF[a].map((v,i)=>v+(REF[a+1][i]-v)*f)}
+// Assumption: weight gained per year depends on habits. A typical healthy gain at this age is about 3 kg a year.
+const gain=h=>Math.max(.5,2.8+.5*Math.max(0,9-h.sl)+.35*Math.max(0,h.sc-1)+.15*h.j-.03*h.ac);
+function body(h,months){
+  const t=months/12,ht=KID.h+5.5*t,w=KID.w+gain(h)*t,bmi=w/(ht/100)**2,r=ref(KID.age+t);
+  return{ht,w,bmi,r,lvl:bmi<r[1]?0:bmi<r[2]?1:2};
+}
+const feel=h=>({
+  Energy:clamp(Math.round(30+(h.sl-6)*9+h.ac*.35-h.sc*3-h.j),5,98),
+  Focus:clamp(Math.round(35+(h.sl-6)*10+h.ac*.15-h.sc*5),5,98),
+  Fitness:clamp(Math.round(22+h.ac*.8-h.j*1.5+(h.sl-6)*2),5,98)});
+const TAG=['Healthy range','Above healthy range','Well above healthy range'];
+
+function avatar(b,shirt,happy){
+  const k=clamp(b.bmi/b.r[0]-1,0,.6), rx=19+k*36, ry=30+k*8, lw=9+k*9, s=.84+(b.ht-128)/128*.9;
+  const mouth=happy?'M52 49 Q60 57 68 49':'M53 52 Q60 50 67 52';
+  return`<svg viewBox="0 0 120 180"><g transform="translate(60 176) scale(${s}) translate(-60 -176)">
+  <ellipse cx="60" cy="176" rx="${rx+8}" ry="4" fill="rgba(0,0,0,.35)"/>
+  <rect x="${58-lw-3}" y="122" width="${lw}" height="50" rx="5" fill="#2a3566"/>
+  <rect x="${62+3}" y="122" width="${lw}" height="50" rx="5" fill="#2a3566"/>
+  <rect x="${60-rx-7}" y="76" width="9" height="42" rx="4.5" fill="#f2c9a0"/>
+  <rect x="${60+rx-2}" y="76" width="9" height="42" rx="4.5" fill="#f2c9a0"/>
+  <ellipse cx="60" cy="100" rx="${rx}" ry="${ry}" fill="${shirt}"/>
+  <circle cx="60" cy="44" r="${20+k*4}" fill="#f2c9a0"/>
+  <path d="M${40-k*4} 40 Q60 ${10-k*4} ${80+k*4} 40 Q60 28 ${40-k*4} 40" fill="#2b1d16"/>
+  <circle cx="52" cy="43" r="2.2" fill="#2b1d16"/><circle cx="68" cy="43" r="2.2" fill="#2b1d16"/>
+  <path d="${mouth}" stroke="#2b1d16" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g></svg>`;
+}
+function ring(name,v,v0){
+  const c=2*Math.PI*30,col=v>=65?'#2fe38a':v>=40?'#ffc93c':'#ff5468',d=v-v0;
+  return`<div><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/>
+  <circle cx="37" cy="37" r="30" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}" transform="rotate(-90 37 37)"/>
+  <text x="37" y="43" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">${v}</text></svg>
+  <small>${name}</small><em style="color:${d>0?'#2fe38a':d<0?'#ff5468':'#93a0c8'}">${d>0?'+'+d:d<0?d:'same'}</em></div>`;
+}
+function drawChart(months){
+  const c=$('chart'),w=c.clientWidth||320,h=170,d=window.devicePixelRatio||1,g=c.getContext('2d');
+  c.style.height=h+'px';c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);
+  const L=30,Rt=10,T=10,B=24,lo=15,hi=26,X=m=>L+m/36*(w-L-Rt),Y=v=>T+(hi-clamp(v,lo,hi))/(hi-lo)*(h-T-B);
+  g.font='10px sans-serif';g.fillStyle='#93a0c8';g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;
+  for(let v=16;v<=26;v+=2){g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-Rt,Y(v));g.stroke();g.fillText(v,8,Y(v)+3)}
+  ['Now','1 year','2 years','3 years'].forEach((s,i)=>{g.textAlign=i===0?'left':i===3?'right':'center';g.fillText(s,X(i*12),h-6)});
+  g.textAlign='left';
+  const line=(f,col,dash)=>{g.beginPath();for(let m=0;m<=36;m++){const y=Y(f(m));m?g.lineTo(X(m),y):g.moveTo(X(m),y)}
+    g.strokeStyle=col;g.lineWidth=dash?1.5:3;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])};
+  line(m=>body(TODAY,m).r[1],'#2fe38a',[5,4]);
+  line(m=>body(TODAY,m).bmi,'#ff8a4c');
+  line(m=>body(hab,m).bmi,'#22e3ff');
+  [[TODAY,'#ff8a4c'],[hab,'#22e3ff']].forEach(([hh,col])=>{g.beginPath();g.arc(X(months),Y(body(hh,months).bmi),5,0,6.28);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle=col;g.stroke()});
+}
+function drawPeople(){
+  const m=+$('rT').value,A=body(TODAY,m),Bn=body(hab,m),fa=feel(TODAY),fb=feel(hab);
+  $('rSl').value=hab.sl;$('rAc').value=hab.ac;$('rSc').value=hab.sc;$('rJ').value=hab.j;
+  $('vT').textContent=m===0?'Today':m<12?m+' months':m%12?Math.floor(m/12)+' yr '+m%12+' mo':m/12+(m===12?' year':' years');
+  $('vSl').textContent=hab.sl+' hours';$('vAc').textContent=hab.ac+' min';$('vSc').textContent=hab.sc+' hours';$('vJ').textContent=hab.j+' times';
+  $('avA').innerHTML=avatar(A,'#ff8a4c',fa.Energy>=60);$('avB').innerHTML=avatar(Bn,'#22c8ff',fb.Energy>=60);
+  [['A',A],['B',Bn]].forEach(([k,b])=>{
+    $('w'+k).textContent=b.w.toFixed(1)+' kg';
+    $('x'+k).textContent=Math.round(b.ht)+' cm · BMI '+b.bmi.toFixed(1);
+    $('t'+k).textContent=TAG[b.lvl];$('t'+k).className='tag t'+b.lvl});
+  $('rings').innerHTML=Object.keys(fb).map(k=>ring(k,fb[k],fa[k])).join('');
+  drawChart(m);
+  const same=JSON.stringify(hab)===JSON.stringify(TODAY),isPlan=JSON.stringify(hab)===JSON.stringify(PLAN);
+  document.querySelectorAll('#hchips .chip').forEach(c=>{
+    c.classList.toggle('on',c.dataset.h==='today'?same:isPlan);
+    if(c.dataset.h==='plan')c.classList.toggle('glow',same)});
+  const L=[];
+  if(same)L.push(['👆','Both twins are the same because the habits are the same. Tap <b>Healthy plan</b> or move a slider.']);
+  else if(m===0)L.push(['⏩','Move <b>Look ahead</b> to see how the two twins grow apart over time.']);
+  else{
+    const dw=A.w-Bn.w;
+    L.push(['⚖️',dw>0?`After ${$('vT').textContent}, the new habits twin is <b>${dw.toFixed(1)} kg lighter</b> than the twin who changed nothing.`
+      :`These habits are not better than today. The new twin is ${(-dw).toFixed(1)} kg heavier.`]);
+    if(dw>0)L.push(['📏',`He keeps growing taller (about ${Math.round(Bn.ht-KID.h)} cm) while gaining weight slowly, so he <b>grows into</b> a healthier shape. He does not need to diet.`]);
+    if(Bn.lvl===0)L.push(['🎉','His twin reaches the <b>healthy range</b> for his age.']);
+    else if(dw>0){let hit=0;for(let x=m;x<=36;x+=3)if(body(hab,x).lvl===0){hit=x;break}
+      L.push(['🎯',hit?`If he keeps going, his twin reaches the healthy range in about <b>${hit} months</b>.`:'He is moving in the right direction. Stronger habits would get him to the healthy range sooner.'])}
+  }
+  if(hab.sl<9)L.push(['😴','Children aged 6 to 12 need <b>9 to 12 hours</b> of sleep. Less sleep is linked with weight gain and poor focus.']);
+  if(hab.ac<60)L.push(['🏃','The World Health Organization advises <b>60 minutes</b> of active play a day for children.']);
+  $('hins').innerHTML=L.map(l=>`<li><span>${l[0]}</span><div>${l[1]}</div></li>`).join('');
+}
+[['rSl','sl'],['rAc','ac'],['rSc','sc'],['rJ','j']].forEach(([id,k])=>$(id).oninput=e=>{hab[k]=+e.target.value;drawPeople()});
+$('rT').oninput=drawPeople;
+document.querySelectorAll('#hchips .chip').forEach(c=>c.onclick=()=>{Object.assign(hab,c.dataset.h==='plan'?PLAN:TODAY);drawPeople()});
+
+window.addEventListener('resize',()=>{if(tab==='place')sizeMap();if(tab==='people')drawPeople()});
+drawPlace();
+</script>
+</body>
+</html>
