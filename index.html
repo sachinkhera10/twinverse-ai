@@ -113,6 +113,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .ins li{list-style:none;font-size:13.5px;line-height:1.4;padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
 .ins li:last-child{border:0}
 
+#globe{width:100%;height:230px;display:block;margin-top:4px}
+#back{margin-top:6px}
+.school .chip{padding:7px 10px;font-size:11.5px}
+.f{display:flex;align-items:center;gap:10px;margin-top:8px}
+.f label{flex:1;font-size:13px;color:var(--dim)}
+.f input{width:120px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;color:var(--txt);font:inherit;font-size:14px;padding:8px 10px;outline:0}
+.f input[type=text]{width:200px}
+.f input:focus{border-color:var(--cyan)}
 /* people */
 .who{display:flex;gap:12px;align-items:center}
 .who .ic{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--vio),var(--pink));display:grid;place-items:center;font-size:24px}
@@ -141,8 +149,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <h1><span class="grad">TwinVerse AI</span></h1>
   <p>Change the place. See what happens to the people. Before you decide.</p>
   <div class="eq">
-    <span>🏫 Place Twin: a virtual copy of a school</span>
-    <span>🧒 People Twin: a virtual copy of each student</span>
+    <span>🏫 Place Twin: a virtual copy of a school, hospital or city</span>
+    <span>🧒 People Twin: a virtual copy of each person</span>
     <span>✨ Together: test any decision before it is real</span>
   </div>
 </div>
@@ -162,7 +170,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       </div>
       <div class="card go" data-go="place">
         <div class="ic c">🏫</div>
-        <div><b>Place Twin</b><div class="sub">A virtual school. What if 200 more students join?</div></div><em>›</em>
+        <div><b>Place Twin</b><div class="sub">A virtual school, hospital or city. What if 200 more students join?</div></div><em>›</em>
       </div>
       <div class="card go" data-go="people">
         <div class="ic v">🧒</div>
@@ -181,34 +189,28 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
     <!-- PLACE -->
     <section class="screen" id="s-place">
-      <h2>Place Twin</h2>
-      <div class="card school">
-        <div class="ic">🏫</div>
-        <div><b>Udaan Public School, Jaipur</b><p>Example school · 600 students · 20 classrooms · 24 teachers · 8 buses</p></div>
+      <div id="pick">
+        <h2>Place Twin</h2>
+        <p class="sub">Pick a place. TwinVerse builds its virtual copy.</p>
+        <canvas id="globe"></canvas>
+        <div id="plist"></div>
+        <p class="note">Demo with made-up data and example places.</p>
       </div>
-      <div class="chips" id="pchips">
-        <button class="chip on" data-p="base">Today</button>
-        <button class="chip" data-p="more">+200 students</button>
-        <button class="chip" data-p="early">Start 1 hour earlier</button>
-        <button class="chip" data-p="sport">40 min sports daily</button>
-      </div>
-      <div class="card">
-        <canvas id="map"></canvas>
-        <div class="legend">
-          <span><i style="background:var(--green)"></i>Doing well <b id="cg"></b></span>
-          <span><i style="background:var(--yellow)"></i>Tired <b id="cy"></b></span>
-          <span><i style="background:var(--red)"></i>At risk <b id="cr"></b></span>
+      <div id="twin" style="display:none">
+        <button class="chip" id="back">‹ All places</button>
+        <div class="card school">
+          <div class="ic" id="pIc"></div>
+          <div style="flex:1;min-width:0"><b id="pName"></b><p id="pSum"></p></div>
+          <button class="chip" id="edit">✏️ Edit</button>
         </div>
+        <div class="card" id="form" style="display:none"></div>
+        <div class="chips" id="pchips"></div>
+        <div class="card"><canvas id="map"></canvas><div class="legend" id="leg"></div></div>
+        <div class="card"><h3 id="chT"></h3><div id="psl"></div></div>
+        <div class="card"><h3>What happens</h3><div class="grid" id="metrics"></div></div>
+        <div class="card"><h3>TwinVerse says</h3><ul class="ins" id="pins"></ul></div>
+        <p class="note" id="pnote"></p>
       </div>
-      <div class="card">
-        <h3>Change the school</h3>
-        <div class="sl"><label>Students <b id="vN"></b></label><input type="range" id="rN" min="400" max="1000" step="20"></div>
-        <div class="sl"><label>School start time <b id="vS"></b></label><input type="range" id="rS" min="420" max="570" step="15"></div>
-        <div class="sl"><label>Sports every day <b id="vP"></b></label><input type="range" id="rP" min="0" max="60" step="5"></div>
-      </div>
-      <div class="card"><h3>What happens</h3><div class="grid" id="metrics"></div></div>
-      <div class="card"><h3>TwinVerse says</h3><ul class="ins" id="pins"></ul></div>
-      <p class="note">Each dot is one made-up student. Numbers come from simple planning rules (30 students per class, 40 seats per bus) and assumptions. They show likely trends, not exact forecasts.</p>
     </section>
 
     <!-- PEOPLE -->
@@ -266,119 +268,205 @@ function go(t){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));
   $('main').scrollTop=0;
-  if(t==='place'){sizeMap();drawPlace()}
+  if(t==='place'){if(cur){sizeMap();drawPlace()}else sizeGlobe()}
   if(t==='people')drawPeople();
 }
 document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));
 
 /* ---------- PLACE TWIN ---------- */
-const BASE={N:600,S:480,P:20};           // students, start time (minutes), sports minutes
-const ROOMS=20, PER_ROOM=30, TEACHERS=24, BUSES=8, SEATS=40;
+const N1=n=>Math.round(n).toLocaleString('en-IN');
+const round=(v,s)=>Math.round(v/s)*s;
+const fmtTime=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' am';
+const fmtH=m=>Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const R=rng(7), kids=[];
-for(let i=0;i<1000;i++){
-  const p=R();
-  kids.push({r:R(),u:R(),v:R(),ph:R()*6.28,
-    where:p<.78?'class':p<.9?'ground':p<.96?'canteen':'bus',room:i%ROOMS});
-}
-const W=360,H=300;
-const zones={ground:[118,182,150,108,'Sports ground'],canteen:[10,182,100,108,'Canteen'],bus:[276,182,74,108,'Buses']};
-function roomRect(k){const c=k%5,r=Math.floor(k/5);return[10+c*68.5,10+r*41.5,64,37]}
+for(let i=0;i<2600;i++){const p=R();kids.push({r:R(),u:R(),v:R(),q:R(),ph:R()*6.28,where:p<.78?'room':p<.9?1:p<.96?0:2})}
 
-function place(s){
-  const perClass=s.N/ROOMS;
-  const sleep=8.4+0.6*(s.S-480)/60;                      // assumption: later start, more sleep
-  const pen=Math.max(0,perClass-PER_ROOM)*1.2+(s.S<480?(480-s.S)/60*14:-Math.min(6,(s.S-480)/60*5));
-  const bonus=(s.P-20)*0.25;
-  let g=0,y=0,r=0;const st=[];
-  for(let i=0;i<s.N;i++){
-    const w=78+(kids[i].r-.5)*40-pen+bonus;
-    const c=w>=65?0:w>=45?1:2; st.push(c); c===0?g++:c===1?y++:r++;
+/* Every rule below is a simple planning rule or an assumption, kept in one place so it is easy to explain. */
+const PL={
+ school:{icon:'🏫',title:'School',q:'What if 200 more students join?',name:'Udaan Public School, Jaipur',
+  base:{N:600,R:20,T:24,B:8},extra:{S:480,P:20},
+  fields:[['N','Students',100,1500],['R','Classrooms',5,60],['T','Teachers',5,150],['B','Buses',1,40]],
+  sum:b=>`${N1(b.N)} students · ${b.R} classrooms · ${b.T} teachers · ${b.B} buses`,
+  legend:['Doing well','Tired','At risk'],zones:['Canteen','Sports ground','Buses'],change:'Change the school',
+  rooms:b=>b.R,dots:s=>s.N,
+  sliders:b=>[['N','Students',round(b.N*.5,10),round(b.N*1.7,10),10,N1],['S','School start time',420,570,15,fmtTime],['P','Sports every day',0,60,5,v=>v+' min']],
+  presets:b=>[['Today',{}],['+200 students',{N:b.N+200}],['Start 1 hour earlier',{S:420}],['40 min sports daily',{P:40}]],
+  calc(s,b){const per=s.N/b.R;
+   return{per,over:per>30,sleep:Math.round(504+36*(s.S-480)/60),
+    pen:Math.max(0,per-30)*1.2+(s.S<480?(480-s.S)/60*14:-Math.min(6,(s.S-480)/60*5))-(s.P-20)*.25,
+    rooms:Math.ceil(s.N/30),teachers:Math.ceil(s.N/30*1.2),buses:Math.ceil(s.N*.5/40),queue:Math.round(s.N*.4/24)}},
+  mets:(n,b)=>[['Students per class',Math.round(n.per),'','ideal is 30'],['Classrooms needed',n.rooms,'','school has '+b.R],
+   ['Teachers needed',n.teachers,'','school has '+b.T],['Buses needed',n.buses,'','school has '+b.B],
+   ['Canteen queue',n.queue,' min'],['Tired or at risk',n.risk,'%'],['Average sleep per student',n.sleep,'','',fmtH,1]],
+  ins(n,o,s,b){const L=[];
+   if(n.rooms>b.R)L.push(['🚪',`Classes are too full. The school needs <b>${n.rooms-b.R} more classrooms</b> to keep 30 students per class.`]);
+   if(n.teachers>b.T)L.push(['👩‍🏫',`Hire <b>${n.teachers-b.T} more teachers</b> before the new session.`]);
+   if(n.buses>b.B)L.push(['🚌',`<b>${n.buses-b.B} more buses</b> are needed, or some students will not get a seat.`]);
+   if(n.queue>o.queue)L.push(['🍱',`The canteen queue grows to <b>${n.queue} minutes</b>. Add a counter or split the lunch break.`]);
+   if(n.sleep<o.sleep)L.push(['😴',`Students lose about <b>${o.sleep-n.sleep} minutes of sleep</b> each night. More of them will be tired in class.`]);
+   if(n.sleep>o.sleep)L.push(['🌞',`Students gain about <b>${n.sleep-o.sleep} minutes of sleep</b>. Fewer are tired in class.`]);
+   if(s.P>20)L.push(['⚽',`More sports time lifts energy. Students doing well: <b>${N1(n.g)}</b> of ${N1(s.N)}.`]);
+   if(s.P<20)L.push(['🪑','Less sports time means lower energy and fitness across the school.']);
+   return L},
+  ok:'The school is running smoothly today.',
+  note:'Each dot is one made-up student. Rules used: 30 students per class, 40 seats per bus, half the students use the bus.'},
+
+ hospital:{icon:'🏥',title:'Hospital',q:'What if patients rise by 50%?',name:'Jeevan Care Hospital, Jaipur',
+  base:{N:1200,D:40,B:300},extra:{},
+  fields:[['N','Patients a day',200,1300],['D','Doctors',5,150],['B','Beds',50,900]],
+  sum:b=>`${N1(b.N)} patients a day · ${b.D} doctors · ${b.B} beds`,
+  legend:['Seen on time','Long wait','At risk'],zones:['Pharmacy','Waiting hall','Emergency'],change:'Change the hospital',
+  rooms:b=>clamp(Math.round(b.B/15),6,60),dots:s=>s.N,
+  sliders:b=>[['N','Patients a day',round(b.N*.5,10),round(b.N*2,10),10,N1],['D','Doctors on duty',Math.round(b.D*.5),Math.round(b.D*1.6),1,v=>v],['B','Beds',round(b.B*.6,10),round(b.B*1.7,10),10,v=>v]],
+  presets:b=>[['Today',{}],['+50% patients',{N:round(b.N*1.5,10)}],['10 doctors on leave',{D:Math.max(Math.round(b.D*.5),b.D-10)}],['+100 beds',{B:Math.min(round(b.B*1.7,10),b.B+100)}]],
+  calc(s,b){const load=s.N/(s.D*30),beds=Math.round(s.N*.2),occ=Math.round(beds/s.B*100);
+   return{load,beds,occ,over:occ>100,wait:Math.round(20*load*load),perDoc:Math.round(s.N/s.D),docs:Math.ceil(s.N/30),
+    pen:Math.max(0,load-1)*20-Math.max(0,1-load)*10+Math.max(0,occ-85)*.3}},
+  mets:(n,b,s)=>[['Waiting time',n.wait,' min'],['Patients per doctor',n.perDoc,'','comfortable is 30'],
+   ['Doctors needed',n.docs,'','on duty: '+s.D],['Beds needed',n.beds,'','hospital has '+s.B],
+   ['Beds in use',n.occ,'%'],['Long wait or at risk',n.risk,'%']],
+  ins(n,o,s){const L=[];
+   if(n.wait>o.wait)L.push(['⏳',`Waiting time grows from ${o.wait} to <b>${n.wait} minutes</b>.`]);
+   if(n.wait<o.wait)L.push(['⚡',`Waiting time drops from ${o.wait} to <b>${n.wait} minutes</b>.`]);
+   if(n.docs>s.D)L.push(['🩺',`<b>${n.docs-s.D} more doctors</b> are needed to keep 30 patients per doctor.`]);
+   if(n.beds>s.B)L.push(['🛏️',`The hospital runs out of beds. It is short by <b>${n.beds-s.B} beds</b>.`]);
+   else if(n.occ>85)L.push(['🛏️',`Beds are <b>${n.occ}% full</b>. There is little room for an emergency.`]);
+   if(n.occ<o.occ&&n.occ<=85)L.push(['✅',`Beds in use fall to <b>${n.occ}%</b>, so there is room for emergencies.`]);
+   return L},
+  ok:'The hospital is coping well today.',
+  note:'Each dot is one made-up patient. Rules used: one doctor sees 30 patients a day, 1 in 5 patients needs a bed. These are assumptions for the demo, not medical guidance.'},
+
+ city:{icon:'🏙️',title:'City',q:'What if 1 lakh more people move in?',name:'Gulab Nagar',
+  base:{N:500000,W:70,B:100},extra:{PT:20},
+  fields:[['N','Population',100000,700000],['W','Water supply (million litres a day)',10,200],['B','City buses',10,600]],
+  sum:b=>`${N1(b.N)} people · ${b.W} million litres of water a day · ${b.B} buses`,
+  legend:['Comfortable','Stressed','At risk'],zones:['Bus stand','Market','Park'],change:'Change the city',
+  rooms:()=>20,dots:s=>Math.round(s.N/500),
+  sliders:b=>[['N','Population',round(b.N*.6,10000),round(b.N*1.8,10000),10000,N1],['PT','People using public transport',5,60,5,v=>v+'%'],['W','Water supply',round(b.W*.6,5),round(b.W*1.8,5),5,v=>v+' ML a day']],
+  presets:b=>[['Today',{}],['+1 lakh people',{N:b.N+100000}],['Double public transport',{PT:40}]],
+  calc(s,b){const veh=s.N*(1-s.PT/100)*.4,k=veh/(b.N*.8*.4),need=Math.round(s.N*135/1e6);
+   return{veh,k,need,over:k>1.1||need>s.W,commute:Math.round(30*Math.pow(k,1.5)),buses:Math.ceil(s.N*s.PT/100/1000),air:Math.round(100*k),
+    pen:(k-1)*60+Math.max(0,need/s.W-1)*60}},
+  mets:(n,b,s)=>[['Average commute',n.commute,' min'],['Vehicles on the road',n.veh,'','',N1],
+   ['Water needed',n.need,' ML','supply is '+s.W+' ML'],['Buses needed',n.buses,'','city has '+b.B],
+   ['Traffic pollution',n.air,'','today = 100'],['Stressed or at risk',n.risk,'%']],
+  ins(n,o,s,b){const L=[];
+   if(n.commute>o.commute)L.push(['🚗',`More vehicles on the road. The average commute grows from ${o.commute} to <b>${n.commute} minutes</b>.`]);
+   if(n.commute<o.commute)L.push(['🚇',`Fewer vehicles on the road. The average commute drops from ${o.commute} to <b>${n.commute} minutes</b>.`]);
+   if(n.need>s.W)L.push(['🚰',`The city is short of water by <b>${n.need-s.W} million litres a day</b>.`]);
+   if(n.buses>b.B)L.push(['🚌',`The city needs <b>${n.buses-b.B} more buses</b> to carry these riders.`]);
+   if(n.air>o.air)L.push(['🌫️',`Traffic pollution rises by about <b>${n.air-100}%</b>.`]);
+   if(n.air<o.air)L.push(['🌿',`Traffic pollution falls by about <b>${100-n.air}%</b>.`]);
+   return L},
+  ok:'The city is running smoothly today.',
+  note:'Each dot stands for 500 made-up people. Rules used: 135 litres of water per person a day, one bus carries 1,000 riders a day. Traffic and pollution numbers are assumptions for the demo.'}
+};
+
+let cur=null,pname,base,st,n0,pNow;
+function loadPlace(id){let sv={};try{sv=JSON.parse(localStorage.getItem('tv_'+id))||{}}catch(e){}
+  return{name:sv.name||PL[id].name,base:{...PL[id].base,...(sv.base||{})}}}
+function run(s){
+  const p=PL[cur],c=p.calc(s,base),n=Math.min(kids.length,p.dots(s));let g=0,y=0,r=0;const a=[];
+  for(let i=0;i<n;i++){const w=78+(kids[i].r-.5)*40-c.pen,k=w>=65?0:w>=45?1:2;a.push(k);k===0?g++:k===1?y++:r++}
+  return Object.assign(c,{g,y,r,n,st:a,risk:Math.round((y+r)/n*100)});
+}
+function openPlace(id,keepForm){
+  cur=id;const p=PL[id],L=loadPlace(id);pname=L.name;base=L.base;st={...base,...p.extra};n0=run(st);
+  $('pick').style.display='none';$('twin').style.display='block';
+  $('pIc').textContent=p.icon;$('pName').textContent=pname;$('pSum').textContent=(localStorage.getItem('tv_'+id)?'':'Example · ')+p.sum(base);
+  $('chT').textContent=p.change;$('pnote').textContent=p.note+' Numbers show likely trends, not exact forecasts.';
+  if(!keepForm){
+  $('form').innerHTML='<h3>Your '+p.title.toLowerCase()+'</h3><div class="f"><label>Name</label><input id="fName" type="text" maxlength="40"></div>'+
+    p.fields.map(f=>`<div class="f"><label>${f[1]}</label><input type="number" data-k="${f[0]}" min="${f[2]}" max="${f[3]}" value="${base[f[0]]}"></div>`).join('')+
+    '<button class="chip" id="fReset" style="margin-top:12px">Reset to example</button>';
+  $('fName').value=pname;
+  $('form').querySelectorAll('input').forEach(i=>i.onchange=saveForm);
+  $('fReset').onclick=()=>{try{localStorage.removeItem('tv_'+cur)}catch(e){}openPlace(cur)};
   }
-  return{perClass,sleep,st,g,y,r,
-    rooms:Math.ceil(s.N/PER_ROOM),
-    teachers:Math.ceil(s.N/PER_ROOM*1.2),
-    buses:Math.ceil(s.N*.5/SEATS),
-    queue:Math.round(s.N*.4/24),
-    risk:Math.round((y+r)/s.N*100)};
+  $('psl').innerHTML=p.sliders(base).map(s=>`<div class="sl"><label>${s[1]} <b id="v_${s[0]}"></b></label><input type="range" id="r_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('');
+  p.sliders(base).forEach(s=>$('r_'+s[0]).oninput=e=>{st[s[0]]=+e.target.value;drawPlace()});
+  $('pchips').innerHTML=p.presets(base).map((x,i)=>`<button class="chip" data-i="${i}">${x[0]}</button>`).join('');
+  $('pchips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{st={...base,...p.extra,...p.presets(base)[c.dataset.i][1]};drawPlace()});
+  sizeMap();drawPlace();
 }
-const pState={...BASE}; const pBase=place(BASE);
-let pNow=pBase;
-const fmtTime=m=>{const h=Math.floor(m/60),mm=m%60;return h+':'+String(mm).padStart(2,'0')+' am'};
-const fmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+function saveForm(){
+  const b={};PL[cur].fields.forEach(f=>{const i=$('form').querySelector(`[data-k=${f[0]}]`);b[f[0]]=clamp(Math.round(+i.value||base[f[0]]),f[2],f[3])});
+  PL[cur].fields.forEach(f=>{$('form').querySelector(`[data-k=${f[0]}]`).value=b[f[0]]});
+  try{localStorage.setItem('tv_'+cur,JSON.stringify({name:$('fName').value.trim()||PL[cur].name,base:b}))}catch(e){}
+  openPlace(cur,true);
+}
+$('edit').onclick=()=>{$('form').style.display=$('form').style.display==='none'?'block':'none'};
+$('back').onclick=()=>{cur=null;$('twin').style.display='none';$('form').style.display='none';$('pick').style.display='block';$('main').scrollTop=0;sizeGlobe()};
+$('plist').innerHTML=Object.keys(PL).map(id=>`<div class="card go" data-pl="${id}"><div class="ic c">${PL[id].icon}</div><div><b>${PL[id].title}</b><div class="sub">${PL[id].q}</div></div><em>›</em></div>`).join('');
+document.querySelectorAll('[data-pl]').forEach(e=>e.onclick=()=>{openPlace(e.dataset.pl);$('main').scrollTop=0});
 
-const cv=$('map'),cx=cv.getContext('2d');
+const W=360,H=300,cv=$('map'),cx=cv.getContext('2d');
+const ZR=[[10,182,74,108],[92,182,176,108],[276,182,74,108]];
+function roomRect(k,n){const cols=Math.ceil(Math.sqrt(n*1.25)),rows=Math.ceil(n/cols),w=(340-(cols-1)*4)/cols,h=(162-(rows-1)*4)/rows;
+  return[10+(k%cols)*(w+4),10+Math.floor(k/cols)*(h+4),w,h]}
 function sizeMap(){
   const w=cv.clientWidth||320,d=window.devicePixelRatio||1;
-  cv.style.height=w*H/W+'px'; cv.width=w*d; cv.height=w*H/W*d;
-  cx.setTransform(w*d/W,0,0,w*d/W,0,0);
+  cv.style.height=w*H/W+'px';cv.width=w*d;cv.height=w*H/W*d;cx.setTransform(w*d/W,0,0,w*d/W,0,0);
 }
 const COL=['#2fe38a','#ffc93c','#ff5468'];
-function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
 function drawMap(t){
-  cx.clearRect(0,0,W,H);
-  const over=pNow.perClass>PER_ROOM;
-  for(let k=0;k<ROOMS;k++){
-    const[x,y,w,h]=roomRect(k);rr(x,y,w,h,6);
+  const p=PL[cur],nr=p.rooms(base),over=pNow.over;cx.clearRect(0,0,W,H);
+  for(let k=0;k<nr;k++){const[x,y,w,h]=roomRect(k,nr);rr(cx,x,y,w,h,5);
     cx.fillStyle=over?'rgba(255,84,104,.10)':'rgba(34,227,255,.07)';cx.fill();
-    cx.strokeStyle=over?'rgba(255,84,104,.7)':'rgba(34,227,255,.35)';cx.lineWidth=1;cx.stroke();
-  }
-  for(const z in zones){
-    const[x,y,w,h,name]=zones[z];rr(x,y,w,h,8);
-    cx.fillStyle=z==='ground'?'rgba(47,227,138,.08)':'rgba(139,92,255,.10)';cx.fill();
-    cx.strokeStyle=z==='ground'?'rgba(47,227,138,.4)':'rgba(139,92,255,.45)';cx.stroke();
-    cx.fillStyle='rgba(234,240,255,.55)';cx.font='600 9px sans-serif';cx.fillText(name,x+7,y+14);
-  }
-  for(let i=0;i<pState.N;i++){
+    cx.strokeStyle=over?'rgba(255,84,104,.7)':'rgba(34,227,255,.35)';cx.lineWidth=1;cx.stroke()}
+  ZR.forEach(([x,y,w,h],i)=>{rr(cx,x,y,w,h,8);
+    cx.fillStyle=i===1?'rgba(47,227,138,.08)':'rgba(139,92,255,.10)';cx.fill();
+    cx.strokeStyle=i===1?'rgba(47,227,138,.4)':'rgba(139,92,255,.45)';cx.stroke();
+    cx.fillStyle='rgba(234,240,255,.55)';cx.font='600 9px sans-serif';cx.fillText(p.zones[i],x+7,y+14)});
+  const rad=pNow.n>1100?1.5:1.9;
+  for(let i=0;i<pNow.n;i++){
     const k=kids[i];let x,y,w,h;
-    if(k.where==='class')[x,y,w,h]=roomRect(k.room);
-    else{[x,y,w,h]=zones[k.where];y+=16;h-=16}
-    const px=x+4+k.u*(w-8)+Math.sin(t/900+k.ph)*1.3, py=y+4+k.v*(h-8)+Math.cos(t/1100+k.ph)*1.3;
-    cx.beginPath();cx.arc(px,py,1.9,0,6.28);cx.fillStyle=COL[pNow.st[i]];cx.fill();
+    if(k.where==='room')[x,y,w,h]=roomRect(Math.floor(k.q*nr),nr);else{[x,y,w,h]=ZR[k.where];y+=16;h-=16}
+    cx.beginPath();cx.arc(x+3+k.u*(w-6)+Math.sin(t/900+k.ph)*1.3,y+3+k.v*(h-6)+Math.cos(t/1100+k.ph)*1.3,rad,0,6.28);
+    cx.fillStyle=COL[pNow.st[i]];cx.fill();
   }
-}
-function loop(t){if(tab==='place')drawMap(t);requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
-
-function metric(label,val,base,unit,lowerIsBetter,have){
-  let d='';
-  if(val!==base){const up=val>base,good=up!==lowerIsBetter;
-    d=`<span class="${good?'good':'bad'}">${up?'▲':'▼'} ${Math.abs(Math.round((val-base)*10)/10)}</span>`}
-  return`<div class="m"><small>${label}</small><b>${val}${unit||''}</b>${d}${have?`<small>${have}</small>`:''}</div>`;
 }
 function drawPlace(){
-  pNow=place(pState);const n=pNow;
-  $('rN').value=pState.N;$('rS').value=pState.S;$('rP').value=pState.P;
-  $('vN').textContent=pState.N;$('vS').textContent=fmtTime(pState.S);$('vP').textContent=pState.P+' min';
-  $('cg').textContent=n.g;$('cy').textContent=n.y;$('cr').textContent=n.r;
-  $('metrics').innerHTML=
-    metric('Students per class',Math.round(n.perClass),30,'',true,'ideal is 30')+
-    metric('Classrooms needed',n.rooms,pBase.rooms,'',true,'school has '+ROOMS)+
-    metric('Teachers needed',n.teachers,pBase.teachers,'',true,'school has '+TEACHERS)+
-    metric('Buses needed',n.buses,pBase.buses,'',true,'school has '+BUSES)+
-    metric('Canteen queue',n.queue,pBase.queue,' min',true)+
-    metric('Tired or at risk',n.risk,pBase.risk,'%',true)+
-    `<div class="m" style="grid-column:1/3"><small>Average sleep per student</small><b>${fmtH(n.sleep)}</b>${
-      n.sleep!==pBase.sleep?`<span class="${n.sleep>pBase.sleep?'good':'bad'}">${n.sleep>pBase.sleep?'▲':'▼'} ${Math.abs(Math.round((n.sleep-pBase.sleep)*60))} min</span>`:''}</div>`;
-  const L=[];
-  if(n.rooms>ROOMS)L.push(['🚪',`Classes are too full. The school needs <b>${n.rooms-ROOMS} more classrooms</b> to keep 30 students per class.`]);
-  if(n.teachers>TEACHERS)L.push(['👩‍🏫',`Hire <b>${n.teachers-TEACHERS} more teachers</b> before the new session.`]);
-  if(n.buses>BUSES)L.push(['🚌',`<b>${n.buses-BUSES} more buses</b> are needed, or some students will not get a seat.`]);
-  if(n.queue>pBase.queue)L.push(['🍱',`The canteen queue grows to <b>${n.queue} minutes</b>. Add a counter or split the lunch break.`]);
-  if(pState.S<BASE.S)L.push(['😴',`Students lose about <b>${Math.round((pBase.sleep-n.sleep)*60)} minutes of sleep</b> each night. More of them will be tired in class.`]);
-  if(pState.S>BASE.S)L.push(['🌞',`Students gain about <b>${Math.round((n.sleep-pBase.sleep)*60)} minutes of sleep</b>. Fewer are tired in class.`]);
-  if(pState.P>BASE.P)L.push(['⚽',`More sports time lifts energy. Students doing well: <b>${n.g}</b> of ${pState.N}.`]);
-  if(pState.P<BASE.P)L.push(['🪑',`Less sports time means lower energy and fitness across the school.`]);
-  if(!L.length)L.push(['✅','The school is running smoothly today. Move a slider or tap a button above to test a change.']);
+  if(!cur)return;
+  const p=PL[cur];pNow=run(st);const n=pNow,M=p.mets(n,base,st),M0=p.mets(n0,base,{...base,...p.extra});
+  p.sliders(base).forEach(s=>{$('r_'+s[0]).value=st[s[0]];$('v_'+s[0]).textContent=s[5](st[s[0]])});
+  $('leg').innerHTML=p.legend.map((l,i)=>`<span><i style="background:${COL[i]}"></i>${l} <b>${N1([n.g,n.y,n.r][i])}</b></span>`).join('');
+  $('metrics').innerHTML=M.map((m,i)=>{
+    const v=m[1],v0=M0[i][1],f=m[4]||N1,hiGood=m[5];let d='';
+    if(Math.round(v)!==Math.round(v0)){const up=v>v0;d=`<span class="${up===!!hiGood?'good':'bad'}">${up?'▲':'▼'} ${N1(Math.abs(v-v0))}</span>`}
+    return`<div class="m"${i===M.length-1&&M.length%2?' style="grid-column:1/3"':''}><small>${m[0]}</small><b>${f(v)}${m[2]||''}</b>${d}${m[3]?`<small>${m[3]}</small>`:''}</div>`}).join('');
+  const L=p.ins(n,n0,st,base);
+  const same=JSON.stringify(st)===JSON.stringify({...base,...p.extra});
+  if(same)L.unshift(['👆',(L.length?'This is today. ':p.ok+' ')+'Move a slider or tap a button above to test a change.']);
+  else if(!L.length)L.push(['✅','No problems found with this change.']);
   $('pins').innerHTML=L.map(l=>`<li><span>${l[0]}</span><div>${l[1]}</div></li>`).join('');
-  const key=pState.N+'|'+pState.S+'|'+pState.P;
-  const map={'600|480|20':'base','800|480|20':'more','600|420|20':'early','600|480|40':'sport'};
-  document.querySelectorAll('#pchips .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===map[key]));
+  $('pchips').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',JSON.stringify(st)===JSON.stringify({...base,...p.extra,...p.presets(base)[c.dataset.i][1]})));
 }
-$('rN').oninput=e=>{pState.N=+e.target.value;drawPlace()};
-$('rS').oninput=e=>{pState.S=+e.target.value;drawPlace()};
-$('rP').oninput=e=>{pState.P=+e.target.value;drawPlace()};
-const PRE={base:BASE,more:{N:800,S:480,P:20},early:{N:600,S:420,P:20},sport:{N:600,S:480,P:40}};
-document.querySelectorAll('#pchips .chip').forEach(c=>c.onclick=()=>{Object.assign(pState,PRE[c.dataset.p]);drawPlace()});
+
+/* globe on the picker screen */
+const gv=$('globe'),gx=gv.getContext('2d'),GP=[];
+for(let i=0;i<520;i++){const y=1-2*(i+.5)/520,r=Math.sqrt(1-y*y),a=i*2.39996;GP.push([Math.cos(a)*r,y,Math.sin(a)*r,i%37===0])}
+function sizeGlobe(){const w=gv.clientWidth||320,d=window.devicePixelRatio||1;gv.width=w*d;gv.height=230*d;gx.setTransform(d,0,0,d,0,0)}
+function drawGlobe(t){
+  const w=gv.clientWidth||320,h=230,cxx=w/2,cy=h/2,Rg=88,a=t/4200,ca=Math.cos(a),sa=Math.sin(a),tl=.35,ct=Math.cos(tl),stl=Math.sin(tl);
+  gx.clearRect(0,0,w,h);
+  let g=gx.createRadialGradient(cxx,cy,10,cxx,cy,Rg*1.5);g.addColorStop(0,'rgba(34,227,255,.22)');g.addColorStop(.6,'rgba(139,92,255,.16)');g.addColorStop(1,'rgba(139,92,255,0)');
+  gx.fillStyle=g;gx.fillRect(0,0,w,h);
+  g=gx.createRadialGradient(cxx-30,cy-30,5,cxx,cy,Rg);g.addColorStop(0,'rgba(34,227,255,.25)');g.addColorStop(1,'rgba(10,16,48,.9)');
+  gx.beginPath();gx.arc(cxx,cy,Rg,0,6.28);gx.fillStyle=g;gx.fill();gx.strokeStyle='rgba(34,227,255,.5)';gx.lineWidth=1;gx.stroke();
+  for(const p of GP){
+    const x=p[0]*ca+p[2]*sa,z0=-p[0]*sa+p[2]*ca,y=p[1]*ct-z0*stl,z=p[1]*stl+z0*ct;
+    if(z<-.15)continue;const al=clamp(.25+z*.75,.08,1);
+    gx.beginPath();
+    if(p[3]){const pu=3+Math.sin(t/400+p[0]*9)*1.2;gx.arc(cxx+x*Rg,cy-y*Rg,pu,0,6.28);gx.fillStyle=`rgba(255,92,168,${al})`;gx.shadowColor='#ff5ca8';gx.shadowBlur=12}
+    else{gx.arc(cxx+x*Rg,cy-y*Rg,1+z*.9,0,6.28);gx.fillStyle=`rgba(120,220,255,${al})`;gx.shadowBlur=0}
+    gx.fill();
+  }
+  gx.shadowBlur=0;gx.beginPath();gx.ellipse(cxx,cy,Rg*1.32,Rg*.3,-.3,0,6.28);gx.strokeStyle='rgba(139,92,255,.55)';gx.lineWidth=1.5;gx.stroke();
+}
+function loop(t){if(tab==='place'){cur?drawMap(t):drawGlobe(t)}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
 
 /* ---------- PEOPLE TWIN ---------- */
 const KID={age:8,h:128,w:34};
@@ -473,8 +561,7 @@ function drawPeople(){
 $('rT').oninput=drawPeople;
 document.querySelectorAll('#hchips .chip').forEach(c=>c.onclick=()=>{Object.assign(hab,c.dataset.h==='plan'?PLAN:TODAY);drawPeople()});
 
-window.addEventListener('resize',()=>{if(tab==='place')sizeMap();if(tab==='people')drawPeople()});
-drawPlace();
+window.addEventListener('resize',()=>{if(tab==='place'){cur?sizeMap():sizeGlobe()}if(tab==='people')drawPeople()});
 </script>
 </body>
 </html>
