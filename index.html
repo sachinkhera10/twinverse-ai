@@ -115,7 +115,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 #globe{width:100%;height:230px;display:block;margin-top:4px}
 #back{margin-top:6px}
-.school .chip{padding:7px 10px;font-size:11.5px}
+.who .chip,.school .chip{padding:7px 10px;font-size:11.5px}
 .f{display:flex;align-items:center;gap:10px;margin-top:8px}
 .f label{flex:1;font-size:13px;color:var(--dim)}
 .f input{width:120px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;color:var(--txt);font:inherit;font-size:14px;padding:8px 10px;outline:0}
@@ -128,7 +128,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .twin{border-radius:20px;border:1px solid var(--line);padding:12px 8px;text-align:center;background:linear-gradient(180deg,rgba(255,138,76,.12),transparent)}
 .twin.new{background:linear-gradient(180deg,rgba(34,227,255,.14),transparent);border-color:rgba(34,227,255,.35)}
 .twin h4{font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
-.twin svg{height:150px;margin:6px 0 2px}
+.twin svg{height:170px;margin:4px 0 2px;overflow:visible}
+.twin .when{font-size:11px;color:var(--cyan);font-weight:700;margin-top:3px}
+.twin.ghost{cursor:pointer;border-style:dashed}
+.twin.ghost .w{font-size:17px;color:var(--dim)}
+.tag:empty{display:none}
 .twin .w{font-size:24px;font-weight:800;letter-spacing:-.5px}
 .twin .x{font-size:12px;color:var(--dim)}
 .tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px}
@@ -218,34 +222,37 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <h2>People Twin</h2>
       <div class="card who">
         <div class="ic">🧒</div>
-        <div><b>Rishabh, 8 years</b><p class="sub" style="margin:2px 0 0;font-size:12px">Class 3, Udaan Public School · 128 cm · 34 kg · above healthy weight for his age</p></div>
+        <div style="flex:1;min-width:0"><b id="kName"></b><p class="sub" id="kSum" style="margin:2px 0 0;font-size:12px"></p></div>
+        <button class="chip" id="kEdit">✏️ Edit</button>
       </div>
+      <div class="card" id="kForm" style="display:none"></div>
       <div class="chips" id="hchips">
         <button class="chip on" data-h="today">Today's habits</button>
         <button class="chip glow" data-h="plan">✨ Healthy plan</button>
       </div>
       <div class="duo">
-        <div class="twin"><h4>If nothing changes</h4><div id="avA"></div><div class="w" id="wA"></div><div class="x" id="xA"></div><span class="tag" id="tA"></span></div>
-        <div class="twin new"><h4>With new habits</h4><div id="avB"></div><div class="w" id="wB"></div><div class="x" id="xB"></div><span class="tag" id="tB"></span></div>
+        <div class="twin"><h4 id="hA"></h4><div class="when" id="nA"></div><div id="avA"></div><div class="w" id="wA"></div><div class="x" id="xA"></div><span class="tag" id="tA"></span></div>
+        <div class="twin new" id="cB"><h4>With new habits</h4><div class="when" id="nB"></div><div id="avB"></div><div class="w" id="wB"></div><div class="x" id="xB"></div><span class="tag" id="tB"></span></div>
       </div>
+      <p class="note" style="margin-top:8px">The light in the chest shows health: green, yellow or red.</p>
       <div class="card">
         <div class="sl"><label>Look ahead <b id="vT"></b></label><input type="range" id="rT" min="0" max="36" step="3" value="12"></div>
       </div>
       <div class="card">
-        <h3>Change his habits</h3>
+        <h3 id="habT"></h3>
         <div class="sl"><label>😴 Sleep each night <b id="vSl"></b></label><input type="range" id="rSl" min="6" max="11" step="0.5"></div>
         <div class="sl"><label>🏃 Walk or play each day <b id="vAc"></b></label><input type="range" id="rAc" min="0" max="90" step="5"></div>
         <div class="sl"><label>📱 Screen time each day <b id="vSc"></b></label><input type="range" id="rSc" min="0" max="6" step="0.5"></div>
         <div class="sl"><label>🍟 Junk food each week <b id="vJ"></b></label><input type="range" id="rJ" min="0" max="10" step="1"></div>
       </div>
-      <div class="card"><h3>How he feels with new habits</h3><div class="rings" id="rings"></div></div>
+      <div class="card"><h3 id="feelT"></h3><div class="rings" id="rings"></div></div>
       <div class="card">
         <h3>Body mass index over 3 years</h3>
         <canvas id="chart"></canvas>
         <div class="key"><span><i style="background:#ff8a4c"></i>If nothing changes</span><span><i style="background:var(--cyan)"></i>New habits</span><span><i style="background:var(--green)"></i>Top of healthy range</span></div>
       </div>
       <div class="card"><h3>TwinVerse says</h3><ul class="ins" id="hins"></ul></div>
-      <p class="note">Rishabh is a made-up student. This is a simple model that shows likely trends. It is not medical advice. Healthy ranges are approximate WHO values for boys. Children should grow into a healthy weight, not diet.</p>
+      <p class="note">This is a made-up student. This is a simple model that shows likely trends. It is not medical advice. Healthy ranges are approximate WHO values for boys. Children should grow into a healthy weight, not diet.</p>
     </section>
   </main>
 
@@ -469,7 +476,8 @@ function loop(t){if(tab==='place'){cur?drawMap(t):drawGlobe(t)}requestAnimationF
 requestAnimationFrame(loop);
 
 /* ---------- PEOPLE TWIN ---------- */
-const KID={age:8,h:128,w:34};
+const KID={age:8,name:'Rishabh',h:128,w:34};
+try{Object.assign(KID,JSON.parse(localStorage.getItem('tv_person'))||{})}catch(e){}
 const TODAY={sl:7,ac:10,sc:4,j:6}, PLAN={sl:9.5,ac:60,sc:1.5,j:2};
 const hab={...TODAY};
 // Approximate WHO BMI-for-age values for boys: [median, top of healthy range, top of overweight range]
@@ -478,7 +486,9 @@ function ref(age){const a=clamp(Math.floor(age),8,10),f=clamp(age-a,0,1);return 
 // Assumption: weight gained per year depends on habits. A typical healthy gain at this age is about 3 kg a year.
 const gain=h=>Math.max(.5,2.8+.5*Math.max(0,9-h.sl)+.35*Math.max(0,h.sc-1)+.15*h.j-.03*h.ac);
 function body(h,months){
-  const t=months/12,ht=KID.h+5.5*t,w=KID.w+gain(h)*t,bmi=w/(ht/100)**2,r=ref(KID.age+t);
+  // A child already in the healthy range keeps a normal gain of about 3 kg a year.
+  const g0=KID.w/(KID.h/100)**2<ref(KID.age)[1]?Math.max(gain(h),2.8):gain(h);
+  const t=months/12,ht=KID.h+5.5*t,w=KID.w+g0*t,bmi=w/(ht/100)**2,r=ref(KID.age+t);
   return{ht,w,bmi,r,lvl:bmi<r[1]?0:bmi<r[2]?1:2};
 }
 const feel=h=>({
@@ -486,72 +496,93 @@ const feel=h=>({
   Focus:clamp(Math.round(35+(h.sl-6)*10+h.ac*.15-h.sc*5),5,98),
   Fitness:clamp(Math.round(22+h.ac*.8-h.j*1.5+(h.sl-6)*2),5,98)});
 const TAG=['Healthy range','Above healthy range','Well above healthy range'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function avatar(b,shirt,happy){
-  const k=clamp(b.bmi/b.r[0]-1,0,.6), rx=19+k*36, ry=30+k*8, lw=9+k*9, s=.84+(b.ht-128)/128*.9;
-  const mouth=happy?'M52 49 Q60 57 68 49':'M53 52 Q60 50 67 52';
-  return`<svg viewBox="0 0 120 180"><g transform="translate(60 176) scale(${s}) translate(-60 -176)">
-  <ellipse cx="60" cy="176" rx="${rx+8}" ry="4" fill="rgba(0,0,0,.35)"/>
-  <rect x="${58-lw-3}" y="122" width="${lw}" height="50" rx="5" fill="#2a3566"/>
-  <rect x="${62+3}" y="122" width="${lw}" height="50" rx="5" fill="#2a3566"/>
-  <rect x="${60-rx-7}" y="76" width="9" height="42" rx="4.5" fill="#f2c9a0"/>
-  <rect x="${60+rx-2}" y="76" width="9" height="42" rx="4.5" fill="#f2c9a0"/>
-  <ellipse cx="60" cy="100" rx="${rx}" ry="${ry}" fill="${shirt}"/>
-  <circle cx="60" cy="44" r="${20+k*4}" fill="#f2c9a0"/>
-  <path d="M${40-k*4} 40 Q60 ${10-k*4} ${80+k*4} 40 Q60 28 ${40-k*4} 40" fill="#2b1d16"/>
-  <circle cx="52" cy="43" r="2.2" fill="#2b1d16"/><circle cx="68" cy="43" r="2.2" fill="#2b1d16"/>
-  <path d="${mouth}" stroke="#2b1d16" stroke-width="2" fill="none" stroke-linecap="round"/>
+/* A glowing body outline. The light in the chest shows health: green, yellow or red. */
+function avatar(b,col,happy,id,ghost){
+  const k=clamp(b.bmi/b.r[0]-1,0,.6),sw=19+k*8,ww=14+k*30,hw=16+k*20,aw=7+k*5,lw=10+k*9,lx=hw*.52,
+    th=6+k*22,s=.86+(b.ht-128)/128*.9,core=COL[b.lvl];
+  const leg=x=>`<path d="M${x-lw/2} 113 L${x-lw/2} 176 Q${x} 183 ${x+lw/2} 176 L${x+lw/2} 113Z"/>`;
+  return`<svg viewBox="0 0 120 190" style="filter:drop-shadow(0 0 8px ${col}aa);opacity:${ghost?.45:1}">
+  <defs><linearGradient id="bg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".6"/><stop offset="1" stop-color="${col}" stop-opacity=".1"/></linearGradient>
+  <radialGradient id="bc${id}"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${core}"/><stop offset="1" stop-color="${core}" stop-opacity="0"/></radialGradient></defs>
+  <g transform="translate(60 186) scale(${s}) translate(-60 -186)" fill="url(#bg${id})" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"${ghost?' stroke-dasharray="4 4"':''}>
+  <ellipse cx="60" cy="185" rx="${hw+14}" ry="3.5" fill="${col}" opacity=".3" stroke="none"/>
+  ${leg(60-lx)}${leg(60+lx)}
+  <rect x="${60-sw-aw+3}" y="53" width="${aw}" height="54" rx="${aw/2}" transform="rotate(${th} ${60-sw} 56)"/>
+  <rect x="${60+sw-3}" y="53" width="${aw}" height="54" rx="${aw/2}" transform="rotate(${-th} ${60+sw} 56)"/>
+  <rect x="55" y="42" width="10" height="11" stroke="none"/>
+  <path d="M${60-sw} 59 Q${60-sw} 50 ${60-sw+9} 50 L${60+sw-9} 50 Q${60+sw} 50 ${60+sw} 59 C${60+ww+5} 76 ${60+ww+5} 100 ${60+hw} 114 L${60-hw} 114 C${60-ww-5} 100 ${60-ww-5} 76 ${60-sw} 59Z"/>
+  <ellipse cx="60" cy="28" rx="${15+k*4}" ry="17"/>
+  ${ghost?'<text x="60" y="92" text-anchor="middle" font-size="30" font-weight="800" fill="#fff" stroke="none">?</text>':
+  `<circle cx="60" cy="74" r="13" fill="url(#bc${id})" stroke="none"><animate attributeName="r" values="13;21;13" dur="2.4s" repeatCount="indefinite"/></circle>
+  <circle cx="60" cy="74" r="4.5" fill="${core}" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="54" cy="27" r="1.9" fill="#fff" stroke="none"/><circle cx="66" cy="27" r="1.9" fill="#fff" stroke="none"/>
+  <path d="${happy?'M53 34 Q60 41 67 34':'M54 37 Q60 34 66 37'}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>`}
   </g></svg>`;
 }
-function ring(name,v,v0){
+function ring(name,v,v0,same){
   const c=2*Math.PI*30,col=v>=65?'#2fe38a':v>=40?'#ffc93c':'#ff5468',d=v-v0;
   return`<div><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/>
   <circle cx="37" cy="37" r="30" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}" transform="rotate(-90 37 37)"/>
   <text x="37" y="43" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">${v}</text></svg>
-  <small>${name}</small><em style="color:${d>0?'#2fe38a':d<0?'#ff5468':'#93a0c8'}">${d>0?'+'+d:d<0?d:'same'}</em></div>`;
+  <small>${name}</small>${same?'':`<em style="color:${d>0?'#2fe38a':d<0?'#ff5468':'#93a0c8'}">${d>0?'+'+d:d<0?d:'same'}</em>`}</div>`;
 }
-function drawChart(months){
+function drawChart(months,same){
   const c=$('chart'),w=c.clientWidth||320,h=170,d=window.devicePixelRatio||1,g=c.getContext('2d');
   c.style.height=h+'px';c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);
-  const L=30,Rt=10,T=10,B=24,lo=15,hi=26,X=m=>L+m/36*(w-L-Rt),Y=v=>T+(hi-clamp(v,lo,hi))/(hi-lo)*(h-T-B);
+  const all=[];for(let m=0;m<=36;m+=3)all.push(body(TODAY,m).bmi,body(hab,m).bmi,body(TODAY,m).r[1]);
+  const lo=Math.floor(Math.min(...all)-1),hi=Math.ceil(Math.max(...all)+1),st=hi-lo>12?4:2;
+  const L=30,Rt=10,T=10,B=24,X=m=>L+m/36*(w-L-Rt),Y=v=>T+(hi-v)/(hi-lo)*(h-T-B);
   g.font='10px sans-serif';g.fillStyle='#93a0c8';g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;
-  for(let v=16;v<=26;v+=2){g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-Rt,Y(v));g.stroke();g.fillText(v,8,Y(v)+3)}
+  for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-Rt,Y(v));g.stroke();g.fillText(v,8,Y(v)+3)}
   ['Now','1 year','2 years','3 years'].forEach((s,i)=>{g.textAlign=i===0?'left':i===3?'right':'center';g.fillText(s,X(i*12),h-6)});
   g.textAlign='left';
   const line=(f,col,dash)=>{g.beginPath();for(let m=0;m<=36;m++){const y=Y(f(m));m?g.lineTo(X(m),y):g.moveTo(X(m),y)}
     g.strokeStyle=col;g.lineWidth=dash?1.5:3;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])};
   line(m=>body(TODAY,m).r[1],'#2fe38a',[5,4]);
   line(m=>body(TODAY,m).bmi,'#ff8a4c');
-  line(m=>body(hab,m).bmi,'#22e3ff');
-  [[TODAY,'#ff8a4c'],[hab,'#22e3ff']].forEach(([hh,col])=>{g.beginPath();g.arc(X(months),Y(body(hh,months).bmi),5,0,6.28);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle=col;g.stroke()});
+  if(!same)line(m=>body(hab,m).bmi,'#22e3ff');
+  (same?[[TODAY,'#ff8a4c']]:[[TODAY,'#ff8a4c'],[hab,'#22e3ff']]).forEach(([hh,col])=>{g.beginPath();g.arc(X(months),Y(body(hh,months).bmi),5,0,6.28);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle=col;g.stroke()});
 }
 function drawPeople(){
-  const m=+$('rT').value,A=body(TODAY,m),Bn=body(hab,m),fa=feel(TODAY),fb=feel(hab);
+  const m=+$('rT').value,A=body(TODAY,m),Bn=body(hab,m),fa=feel(TODAY),fb=feel(hab),nm=esc(KID.name),now=body(TODAY,0);
+  const same=JSON.stringify(hab)===JSON.stringify(TODAY),isPlan=JSON.stringify(hab)===JSON.stringify(PLAN);
+  const tl=m===0?'Today':m<12?m+' months':m%12?Math.floor(m/12)+' yr '+m%12+' mo':m/12+(m===12?' year':' years');
+  $('kName').textContent=KID.name+', '+KID.age+' years';
+  $('kSum').textContent=`${KID.h} cm · ${KID.w} kg · ${now.lvl?TAG[now.lvl].toLowerCase()+' for this age':'healthy range for this age'}`;
   $('rSl').value=hab.sl;$('rAc').value=hab.ac;$('rSc').value=hab.sc;$('rJ').value=hab.j;
-  $('vT').textContent=m===0?'Today':m<12?m+' months':m%12?Math.floor(m/12)+' yr '+m%12+' mo':m/12+(m===12?' year':' years');
+  $('vT').textContent=tl;
   $('vSl').textContent=hab.sl+' hours';$('vAc').textContent=hab.ac+' min';$('vSc').textContent=hab.sc+' hours';$('vJ').textContent=hab.j+' times';
-  $('avA').innerHTML=avatar(A,'#ff8a4c',fa.Energy>=60);$('avB').innerHTML=avatar(Bn,'#22c8ff',fb.Energy>=60);
+  $('hA').textContent=m===0?KID.name+' today':'If nothing changes';
+  $('nA').textContent=$('nB').textContent=m===0?'Now':'After '+tl;
+  $('avA').innerHTML=avatar(A,'#ff8a4c',fa.Energy>=60,'A');
+  $('cB').classList.toggle('ghost',same);
+  $('avB').innerHTML=avatar(same?now:Bn,same?'#93a0c8':'#22e3ff',fb.Energy>=60,'B',same);
   [['A',A],['B',Bn]].forEach(([k,b])=>{
     $('w'+k).textContent=b.w.toFixed(1)+' kg';
     $('x'+k).textContent=Math.round(b.ht)+' cm · BMI '+b.bmi.toFixed(1);
     $('t'+k).textContent=TAG[b.lvl];$('t'+k).className='tag t'+b.lvl});
-  $('rings').innerHTML=Object.keys(fb).map(k=>ring(k,fb[k],fa[k])).join('');
-  drawChart(m);
-  const same=JSON.stringify(hab)===JSON.stringify(TODAY),isPlan=JSON.stringify(hab)===JSON.stringify(PLAN);
+  if(same){$('wB').textContent='New twin';$('xB').textContent='Tap here to try the healthy plan';$('tB').className='tag';$('tB').textContent=''}
+  $('feelT').textContent=same?`How ${KID.name} feels today`:`How ${KID.name} feels with new habits`;
+  $('habT').textContent=`Change ${KID.name}'s habits`;
+  $('rings').innerHTML=Object.keys(fb).map(k=>ring(k,fb[k],fa[k],same)).join('');
+  drawChart(m,same);
   document.querySelectorAll('#hchips .chip').forEach(c=>{
     c.classList.toggle('on',c.dataset.h==='today'?same:isPlan);
     if(c.dataset.h==='plan')c.classList.toggle('glow',same)});
   const L=[];
-  if(same)L.push(['👆','Both twins are the same because the habits are the same. Tap <b>Healthy plan</b> or move a slider.']);
+  if(same)L.push(['👆',m===0?`This is ${nm} today. Move <b>Look ahead</b> to see the future, or tap <b>Healthy plan</b>.`
+    :`This is ${nm} after ${tl} if today's habits continue. Tap <b>Healthy plan</b> or move a habit slider to create a second twin and compare.`]);
   else if(m===0)L.push(['⏩','Move <b>Look ahead</b> to see how the two twins grow apart over time.']);
   else{
     const dw=A.w-Bn.w;
-    L.push(['⚖️',dw>0?`After ${$('vT').textContent}, the new habits twin is <b>${dw.toFixed(1)} kg lighter</b> than the twin who changed nothing.`
+    L.push(['⚖️',dw>0?`After ${tl}, the new habits twin is <b>${dw.toFixed(1)} kg lighter</b> than the twin who changed nothing.`
       :`These habits are not better than today. The new twin is ${(-dw).toFixed(1)} kg heavier.`]);
-    if(dw>0)L.push(['📏',`He keeps growing taller (about ${Math.round(Bn.ht-KID.h)} cm) while gaining weight slowly, so he <b>grows into</b> a healthier shape. He does not need to diet.`]);
-    if(Bn.lvl===0)L.push(['🎉','His twin reaches the <b>healthy range</b> for his age.']);
-    else if(dw>0){let hit=0;for(let x=m;x<=36;x+=3)if(body(hab,x).lvl===0){hit=x;break}
-      L.push(['🎯',hit?`If he keeps going, his twin reaches the healthy range in about <b>${hit} months</b>.`:'He is moving in the right direction. Stronger habits would get him to the healthy range sooner.'])}
+    if(dw>0&&now.lvl)L.push(['📏',`${nm} keeps growing taller (about ${Math.round(Bn.ht-KID.h)} cm) while gaining weight slowly, and so <b>grows into</b> a healthier shape. No dieting is needed.`]);
+    if(now.lvl&&Bn.lvl===0)L.push(['🎉','The new twin reaches the <b>healthy range</b> for this age.']);
+    else if(dw>0&&now.lvl){let hit=0;for(let x=m;x<=36;x+=3)if(body(hab,x).lvl===0){hit=x;break}
+      L.push(['🎯',hit?`With these habits, the twin reaches the healthy range in about <b>${hit} months</b>.`:'The twin is moving in the right direction. Stronger habits would reach the healthy range sooner.'])}
   }
   if(hab.sl<9)L.push(['😴','Children aged 6 to 12 need <b>9 to 12 hours</b> of sleep. Less sleep is linked with weight gain and poor focus.']);
   if(hab.ac<60)L.push(['🏃','The World Health Organization advises <b>60 minutes</b> of active play a day for children.']);
@@ -560,6 +591,19 @@ function drawPeople(){
 [['rSl','sl'],['rAc','ac'],['rSc','sc'],['rJ','j']].forEach(([id,k])=>$(id).oninput=e=>{hab[k]=+e.target.value;drawPeople()});
 $('rT').oninput=drawPeople;
 document.querySelectorAll('#hchips .chip').forEach(c=>c.onclick=()=>{Object.assign(hab,c.dataset.h==='plan'?PLAN:TODAY);drawPeople()});
+$('cB').onclick=()=>{if(JSON.stringify(hab)===JSON.stringify(TODAY)){Object.assign(hab,PLAN);drawPeople()}};
+/* edit the person */
+const KF=[['h','Height (cm)',110,150],['w','Weight (kg)',18,60]];
+$('kForm').innerHTML='<h3>Your person</h3><div class="f"><label>Name</label><input id="kfName" type="text" maxlength="20"></div>'+
+  KF.map(f=>`<div class="f"><label>${f[1]}</label><input type="number" id="kf_${f[0]}" min="${f[2]}" max="${f[3]}"></div>`).join('')+
+  '<button class="chip" id="kReset" style="margin-top:12px">Reset to example</button>';
+function fillKid(){$('kfName').value=KID.name;KF.forEach(f=>$('kf_'+f[0]).value=KID[f[0]])}
+fillKid();
+$('kForm').querySelectorAll('input').forEach(i=>i.onchange=()=>{
+  KID.name=$('kfName').value.trim()||'Rishabh';KF.forEach(f=>KID[f[0]]=clamp(+$('kf_'+f[0]).value||KID[f[0]],f[2],f[3]));
+  fillKid();try{localStorage.setItem('tv_person',JSON.stringify({name:KID.name,h:KID.h,w:KID.w}))}catch(e){}drawPeople()});
+$('kReset').onclick=()=>{Object.assign(KID,{name:'Rishabh',h:128,w:34});try{localStorage.removeItem('tv_person')}catch(e){}fillKid();drawPeople()};
+$('kEdit').onclick=()=>{$('kForm').style.display=$('kForm').style.display==='none'?'block':'none'};
 
 window.addEventListener('resize',()=>{if(tab==='place'){cur?sizeMap():sizeGlobe()}if(tab==='people')drawPeople()});
 </script>
